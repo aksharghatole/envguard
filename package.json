@@ -25,8 +25,5 @@
   "bugs": {
     "url": "https://github.com/Rohan-Shridhar/envguard/issues"
   },
-  "homepage": "https://github.com/Rohan-Shridhar/envguard#readme",
-  "dependencies": {
-    "@rohansm14/envguard": "^1.2.3"
-  }
+  "homepage": "https://github.com/Rohan-Shridhar/envguard#readme"
 }
