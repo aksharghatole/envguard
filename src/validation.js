@@ -52,10 +52,10 @@ export function validateSchema(schema, envVars, options = {}) {
       continue;
     }
 
-    // Coerce or infer type
+    // Coerce or infer type. Explicit per-key types override automatic inference.
     try {
       const coercedValue = inferOnly
-        ? inferType(rawValue)
+        ? (rule.type ? coerce(rawValue, rule.type) : inferType(rawValue))
         : coerce(rawValue, rule.type);
 
       const validated = validateValue(key, coercedValue, rule);
@@ -65,7 +65,7 @@ export function validateSchema(schema, envVars, options = {}) {
         result[key] = coercedValue;
       }
     } catch (e) {
-      const message = inferOnly && schema[key]?.type
+      const message = inferOnly && rule.type
         ? `override failed: ${e.message}`
         : e.message;
       errors.push(`✗ ${key} → ${message}, got "${rawValue}"`);
