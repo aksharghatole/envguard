@@ -22,17 +22,20 @@ export function isNumeric(value) {
  */
 export function coerce(value, type) {
   if (type === "number") {
+    if (typeof value === "string" && value.trim() === "") {
+      throw new Error("expected number");
+    }
     const num = Number(value);
     if (isNaN(num)) throw new Error("expected number");
     return num;
   }
-  
+
   if (type === "boolean") {
     if (value === "true" || value === "1") return true;
     if (value === "false" || value === "0") return false;
     throw new Error("expected boolean (true/false)");
   }
-  
+
   return value;
 }
 
@@ -51,7 +54,7 @@ export function inferType(value) {
  * Validates a coerced value against a schema rule
  * @returns {Array<string>} array of error messages (empty = valid)
  */
-export function validateValue(key, value, rule) {
+export function validateValue(key, value, rule = {}) {
   const errors = [];
 
   // Check minLength for strings
