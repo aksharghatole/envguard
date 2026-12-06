@@ -14,10 +14,15 @@ export function validateSchema(schema, envVars, options = {}) {
   const { strict = false, inferOnly = false } = options;
   const result = {};
   const errors = [];
+  const keys = new Set([
+    ...Object.keys(schema),
+    ...(inferOnly ? Object.keys(envVars) : [])
+  ]);
 
-  for (const key in schema) {
-    const rule = schema[key];
+  for (const key of keys) {
+    const rule = schema[key] ?? {};
     const rawValue = envVars[key];
+    const isMissing = rawValue === undefined || rawValue === null;
 
     // Check for conflicting rules
     if (rule.required && rule.default !== undefined) {
@@ -31,8 +36,8 @@ export function validateSchema(schema, envVars, options = {}) {
       continue;
     }
 
-    // Use default if not set
-    if (!rawValue && rule.default !== undefined) {
+    // Use default when a value is not set or is empty
+    if ((isMissing || rawValue === "") && rule.default !== undefined) {
       const validated = validateValue(key, rule.default, rule);
       if (validated.length > 0) {
         errors.push(...validated);
@@ -42,14 +47,14 @@ export function validateSchema(schema, envVars, options = {}) {
       continue;
     }
 
-    // Skip if no value and no default
-    if (!rawValue) {
+    // Skip only absent values; an explicitly empty string is still a value
+    if (isMissing) {
       continue;
     }
 
     // Coerce or infer type
     try {
-      const coercedValue = inferOnly 
+      const coercedValue = inferOnly
         ? inferType(rawValue)
         : coerce(rawValue, rule.type);
 
@@ -60,7 +65,10 @@ export function validateSchema(schema, envVars, options = {}) {
         result[key] = coercedValue;
       }
     } catch (e) {
-      errors.push(`✗ ${key} → ${e.message}, got "${rawValue}"`);
+      const message = inferOnly && schema[key]?.type
+        ? `override failed: ${e.message}`
+        : e.message;
+      errors.push(`✗ ${key} → ${message}, got "${rawValue}"`);
     }
   }
 
@@ -68,15 +76,14 @@ export function validateSchema(schema, envVars, options = {}) {
 }
 
 /**
- * Validates environment variables with strict mode for inference
- * Used by inferEnv() when strict=true
+ * Validates all provided values with strict inference rules.
+ * Used by inferEnv() when strict=true.
  */
 export function validateInferenceStrict(schema, envVars) {
   const errors = [];
 
   for (const [key, value] of Object.entries(envVars)) {
-    const rule = schema[key];
-    if (!rule) continue;
+    if (typeof value !== "string") continue;
 
     const lower = value.toLowerCase();
     if (lower === "true" || lower === "false") {
@@ -86,7 +93,7 @@ export function validateInferenceStrict(schema, envVars) {
         );
       }
     } else if (!isNaN(parseFloat(value))) {
-      // Check if it's not a valid numeric string
+      // Check if it looks numeric but is not a valid numeric string
       if (isNaN(Number(value)) || value === "") {
         errors.push(
           `✗ ${key} → invalid numeric string: contains non-numeric characters, got "${value}"`
