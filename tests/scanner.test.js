@@ -3,15 +3,15 @@ import assert from "node:assert";
 import fs from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
-import { compareEnvVars, scanUsedVars } from "../src/index.js";
+import { compareEnvVars, scanUsedVars } from "../src/scanner.js";
 
 describe("compareEnvVars", () => {
   it("identifies unused and missing variables", () => {
     const envVars = { PORT: "3000", UNUSED: "val" };
     const usedVars = new Set(["PORT", "MISSING"]);
-    
+
     const { unused, missing } = compareEnvVars(envVars, usedVars);
-    
+
     assert.deepStrictEqual(unused, ["UNUSED"]);
     assert.deepStrictEqual(missing, ["MISSING"]);
   });
@@ -19,9 +19,9 @@ describe("compareEnvVars", () => {
   it("returns empty arrays when in sync", () => {
     const envVars = { PORT: "3000" };
     const usedVars = new Set(["PORT"]);
-    
+
     const { unused, missing } = compareEnvVars(envVars, usedVars);
-    
+
     assert.deepStrictEqual(unused, []);
     assert.deepStrictEqual(missing, []);
   });
@@ -45,8 +45,8 @@ describe("scanUsedVars", () => {
         const port = process.env.PORT;
         const api = process.env['API_KEY'];
         // process.env.COMMENTED_OUT
-        /* 
-           process.env.BLOCK_COMMENTED 
+        /*
+           process.env.BLOCK_COMMENTED
         */
       `);
 
@@ -65,12 +65,11 @@ describe("scanUsedVars", () => {
       assert.ok(usedVars.has("HOST"));
       assert.ok(usedVars.has("DB_URL"));
       assert.ok(usedVars.has("DEBUG"));
-      
+
       // Should NOT have ignored ones
       assert.strictEqual(usedVars.has("COMMENTED_OUT"), false);
       assert.strictEqual(usedVars.has("BLOCK_COMMENTED"), false);
       assert.strictEqual(usedVars.has("INTERNAL"), false);
-
     } finally {
       await fs.rm(tempDir, { recursive: true, force: true });
     }
