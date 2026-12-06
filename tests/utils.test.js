@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { parseEnv } from "../src/index.js";
+import { parseEnv } from "../src/utils.js";
 
 describe("parseEnv", () => {
   it("parses simple KEY=VALUE pairs", () => {
