@@ -40,6 +40,15 @@ const env = guard({
 app.listen(env.PORT)
 ```
 
+For tests or applications that load configuration from a source other than `process.env`, pass an explicit environment object as the second argument:
+
+```js
+const env = guard(
+  { PORT: { type: 'number', required: true } },
+  { env: { PORT: '4000' } }
+)
+```
+
 ### 2. Infer Types (Zero-schema)
 
 Don't want to maintain a schema? `inferEnv()` automatically detects types from environment variable values.
