@@ -8,7 +8,8 @@ import { validateSchema } from "./validation.js";
  * @returns {Proxy} Validated environment variables with safe access
  */
 export function guard(schema, options = {}) {
-  const { result, errors } = validateSchema(schema, process.env);
+  const { env = process.env, ...validationOptions } = options;
+  const { result, errors } = validateSchema(schema, env, validationOptions);
 
   if (errors.length > 0) {
     throw new Error(
