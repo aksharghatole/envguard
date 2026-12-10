@@ -307,3 +307,24 @@ describe("strict mode", () => {
     assert.strictEqual(typeof env.toJSON, "undefined"); 
   });
 });
+
+
+// ─── CUSTOM ENVIRONMENT ──────────────────────────────────
+describe("custom environment", () => {
+  it("validates and coerces values from the supplied environment", () => {
+    const env = guard({ PORT: { type: "number", required: true } }, {
+      env: { PORT: "4000" },
+    });
+
+    assert.strictEqual(env.PORT, 4000);
+  });
+
+  it("does not depend on process.env when a custom environment is supplied", () => {
+    delete process.env.CUSTOM_ONLY;
+    const env = guard({ CUSTOM_ONLY: { type: "string", required: true } }, {
+      env: { CUSTOM_ONLY: "provided" },
+    });
+
+    assert.strictEqual(env.CUSTOM_ONLY, "provided");
+  });
+});
