@@ -1,5 +1,7 @@
 # envguard
 
+[![CI](https://github.com/aksharghatole/envguard/actions/workflows/test.yml/badge.svg)](https://github.com/aksharghatole/envguard/actions/workflows/test.yml)
+
 [![npm version](https://img.shields.io/npm/v/@rohansm14/envguard)](https://www.npmjs.com/package/@rohansm14/envguard)
 <img src="https://img.shields.io/npm/d18m/@rohansm14/envguard" />
 
